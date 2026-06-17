@@ -1,0 +1,706 @@
+/*
+Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+Click nbfs://nbhost/SystemFileSystem/Templates/JSP_Servlet/CascadeStyleSheet.css to edit this template
+*/
+/* 
+    Created on : 28 Apr 2026, 3:06:01 pm
+    Author     : adamr
+*/
+:root {
+    --primary-color: #bfa393;       /* Elegant muted bronze/clay tone from your Figma CTA */
+    --primary-hover: #aa8f80;
+    --text-main: #0f172a;           /* Dark slate text */
+    --text-muted: #64748b;          /* Soft gray body text */
+    --bg-color: #fdfbf7;            /* Creamy premium brand background */
+    --card-bg: #ffffff;             /* Pure white for form and facility cards */
+    --border-color: #e2e8f0;
+    --accent-blue: #2563eb;         /* Icon and active element highlight blue */
+    --max-width: 1200px;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+}
+
+/* --- NAVIGATION BAR --- */
+.navbar {
+    width: 100%;
+    max-width: var(--max-width);
+    margin: 0 auto;
+    padding: 1.5rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: transparent;
+}
+
+.logo {
+    font-family: "Georgia", serif;
+    font-size: 1.75rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--text-main);
+}
+
+.nav-menu {
+    display: flex;
+    align-items: center;
+    gap: 2.5rem;
+    list-style: none;
+}
+
+.nav-item {
+    text-decoration: none;
+    color: var(--text-main);
+    font-weight: 500;
+    font-size: 0.95rem;
+    transition: color 0.2s ease;
+}
+
+.nav-item:hover {
+    color: var(--accent-blue);
+}
+
+.btn-login {
+    text-decoration: none;
+    color: var(--text-main);
+    font-weight: 600;
+    font-size: 0.95rem;
+    padding: 0.6rem 1.25rem;
+    transition: color 0.2s;
+}
+
+.btn-login:hover {
+    color: var(--accent-blue);
+}
+
+.btn-register {
+    text-decoration: none;
+    background-color: var(--text-main);
+    color: white;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: background-color 0.2s ease;
+}
+
+.btn-register:hover {
+    background-color: #1e293b;
+}
+
+/* --- SECTION HEADER STYLING --- */
+.section-header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+    padding: 0 1rem;
+}
+
+.section-header h2 {
+    font-family: "Georgia", serif;
+    font-size: 2.25rem;
+    font-weight: 500;
+    color: var(--text-main);
+    margin-bottom: 0.5rem;
+}
+
+.section-header p {
+    font-size: 1rem;
+    color: var(--text-muted);
+}
+
+/* --- WELCOME HERO SECTION --- */
+.welcome-hero {
+    text-align: center;
+    max-width: 800px;
+    margin: 3rem auto 1.5rem auto;
+    padding: 0 1.5rem;
+}
+
+.welcome-hero h1 {
+    font-family: "Georgia", serif;
+    font-size: 2.75rem;
+    font-weight: 500;
+    margin-bottom: 1.25rem;
+}
+
+.welcome-hero p {
+    color: var(--text-muted);
+    font-size: 1rem;
+    line-height: 1.6;
+}
+
+/* --- BOOKING CARD AREA --- */
+.booking-container {
+    width: 100%;
+    max-width: var(--max-width);
+    margin: 0 auto 5rem auto;
+    padding: 0 2rem;
+}
+
+.booking-card {
+    background-color: var(--card-bg);
+    border-radius: 24px;
+    padding: 3rem;
+    box-shadow: 0 10px 40px rgba(15, 23, 42, 0.03);
+    border: 1px solid var(--border-color);
+}
+
+.section-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-main);
+    margin-bottom: 0.75rem;
+}
+
+.section-label svg {
+    width: 18px;
+    height: 18px;
+    color: var(--accent-blue);
+}
+
+.date-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.input-control {
+    width: 100%;
+    padding: 1rem;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    background-color: #f8fafc;
+    font-size: 0.95rem;
+    color: var(--text-main);
+    outline: none;
+    transition: all 0.2s;
+}
+
+.input-control:focus {
+    border-color: var(--accent-blue);
+    background-color: var(--card-bg);
+}
+
+.guests-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+    margin-bottom: 2rem;
+}
+
+.counter-box {
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 1rem;
+    background-color: #f8fafc;
+}
+
+.counter-box .label-desc {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+.counter-box .sub-desc {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-bottom: 0.75rem;
+}
+
+.counter-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 0.5rem;
+}
+
+.btn-counter {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid var(--border-color);
+    background-color: var(--card-bg);
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: var(--text-main);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+}
+
+.counter-value {
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.room-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+    margin-bottom: 2rem;
+}
+
+.room-label {
+    cursor: pointer;
+    display: block;
+}
+
+.room-card {
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 1.5rem;
+    transition: all 0.2s ease;
+    background-color: var(--card-bg);
+}
+
+.room-radio {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.room-radio:checked + .room-card {
+    border: 2px solid var(--accent-blue);
+    padding: calc(1.5rem - 1px);
+}
+
+.room-name {
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+
+.room-price {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #2563eb;
+}
+
+.room-unit {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    font-weight: normal;
+}
+
+.discount-banner {
+    background-color: #f8fafc;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.btn-submit {
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    width: 100%;
+    padding: 1.25rem;
+    border-radius: 14px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    box-shadow: 0 4px 12px rgba(191, 163, 147, 0.2);
+}
+
+.btn-submit:hover {
+    background-color: var(--primary-hover);
+}
+
+/* --- NEW FEATURE: HOTEL FACILITIES --- */
+.facilities-section {
+    max-width: var(--max-width);
+    margin: 0 auto 5rem auto;
+    padding: 0 2rem;
+}
+
+.facilities-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+}
+
+.facility-card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 2rem;
+    text-align: left;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.01);
+}
+
+.facility-icon-box {
+    width: 48px;
+    height: 48px;
+    background-color: #f0f4ff;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.25rem;
+    color: var(--accent-blue);
+}
+
+.facility-icon-box svg {
+    width: 24px;
+    height: 24px;
+}
+
+.facility-card h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: var(--text-main);
+}
+
+.facility-card p {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+}
+
+/* --- NEW FEATURE: OUR LOCATION --- */
+.location-section {
+    max-width: var(--max-width);
+    margin: 0 auto 5rem auto;
+    padding: 0 2rem;
+    width: 100%;
+}
+
+.location-card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.02);
+}
+
+/* Stylized Minimal Canvas Mocking the Map Design */
+.map-mockup {
+    height: 350px;
+    background-color: #f4f2ee;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.map-pin-container {
+    text-align: center;
+    z-index: 2;
+}
+
+.map-pin-icon {
+    color: var(--accent-blue);
+    width: 40px;
+    height: 40px;
+    filter: drop-shadow(0 2px 5px rgba(0,0,0,0.1));
+}
+
+.map-address-title {
+    font-weight: 600;
+    font-size: 1.05rem;
+    margin-top: 0.5rem;
+}
+
+.map-address-sub {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.location-details-box {
+    padding: 2rem 2.5rem;
+}
+
+.location-details-box h4 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.access-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem 3rem;
+}
+
+.access-item {
+    display: flex;
+    align-items: center;
+    font-size: 0.95rem;
+    color: var(--text-main);
+}
+
+.access-item::before {
+    content: "•";
+    color: var(--accent-blue);
+    font-weight: bold;
+    display: inline-block;
+    width: 1.25rem;
+    font-size: 1.2rem;
+}
+
+/* --- NEW FEATURE: PHOTO GALLERY --- */
+.gallery-section {
+    max-width: var(--max-width);
+    margin: 0 auto 6rem auto;
+    padding: 0 2rem;
+    width: 100%;
+}
+
+.gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.25rem;
+}
+
+.gallery-item {
+    border-radius: 16px;
+    overflow: hidden;
+    height: 240px;
+    position: relative;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+}
+
+.gallery-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.gallery-item:hover img {
+    transform: scale(1.04);
+}
+
+/* --- RESPONSIVE ADAPTATION --- */
+@media (max-width: 968px) {
+    .facilities-grid {
+        grid-template-columns: 1fr;
+    }
+    .gallery-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .access-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .date-row, .guests-container, .room-grid {
+        grid-template-columns: 1fr;
+    }
+    .booking-card {
+        padding: 1.5rem;
+    }
+    .nav-menu {
+        display: none;
+    }
+    .gallery-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+:root {
+    --primary-border: #e2e8f0;
+    --active-border: #94a3b8;
+    --bg-color: #f8fafc;
+    --text-main: #334155;
+    --text-light: #94a3b8;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f1f5f9;
+    display: flex;
+    justify-content: center;
+    padding: 40px 20px;
+    color: var(--text-main);
+}
+
+.payment-container {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+    width: 100%;
+    max-width: 600px;
+}
+
+h2 {
+    font-family: 'Times New Roman', Times, serif;
+    font-weight: normal;
+    font-size: 28px;
+    margin-top: 0;
+    margin-bottom: 24px;
+}
+
+/* Tabs styling */
+.tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.tab-btn {
+    background: white;
+    border: 1px solid var(--primary-border);
+    border-radius: 8px;
+    padding: 20px 10px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-main);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.2s;
+}
+
+.tab-btn.active {
+    border-color: var(--active-border);
+    box-shadow: 0 0 0 1px var(--active-border);
+}
+
+.tab-btn:hover:not(.active) {
+    border-color: #cbd5e1;
+}
+
+.tab-icon {
+    font-size: 24px;
+}
+
+/* Content Sections */
+.tab-content {
+    display: none;
+    margin-bottom: 24px;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 500;
+    font-size: 14px;
+}
+
+input[type="text"] {
+    width: 100%;
+    padding: 12px 15px;
+    border: 1px solid var(--primary-border);
+    border-radius: 8px;
+    background-color: var(--bg-color);
+    font-size: 15px;
+    color: var(--text-main);
+    box-sizing: border-box;
+    outline: none;
+}
+
+input[type="text"]::placeholder {
+    color: var(--text-light);
+}
+
+input[type="text"]:focus {
+    border-color: var(--active-border);
+}
+
+.row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+/* Bank Grid */
+.bank-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.bank-option {
+    border: 1px solid var(--primary-border);
+    padding: 15px;
+    border-radius: 8px;
+    cursor: pointer;
+    text-align: left;
+    background: white;
+    font-size: 14px;
+    transition: border-color 0.2s;
+}
+
+.bank-option:hover, .bank-option.selected {
+    border-color: var(--active-border);
+}
+
+/* Footer elements */
+.security-msg {
+    background-color: var(--bg-color);
+    padding: 15px;
+    border-radius: 8px;
+    font-size: 13px;
+    color: #64748b;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 24px;
+    border: 1px solid var(--primary-border);
+}
+
+.pay-btn {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(to right, #9ba3c3, #d4a59a);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s;
+}
+
+.pay-btn:hover {
+    opacity: 0.9;
+}

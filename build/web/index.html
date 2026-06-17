@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Raia Hotel - Booking System</title>
+    <style>
+        :root {
+            --primary-color: #bfa393;
+            --primary-hover: #aa8f80;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --bg-color: #fdfbf7;
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+            --accent-blue: #2563eb;
+            --max-width: 1200px;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex; flex-direction: column;
+            overflow-x: hidden;
+        }
+        .navbar {
+            width: 100%; max-width: var(--max-width);
+            margin: 0 auto; padding: 1.5rem 2rem;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .logo { font-family: "Georgia", serif; font-size: 1.75rem; font-weight: 500; letter-spacing: -0.01em; }
+        .nav-menu { display: flex; align-items: center; gap: 2.5rem; list-style: none; }
+        .nav-item { text-decoration: none; color: var(--text-main); font-weight: 500; font-size: 0.95rem; transition: color 0.2s; }
+        .nav-item:hover { color: var(--accent-blue); }
+        .btn-login { text-decoration: none; color: var(--text-main); font-weight: 600; font-size: 0.95rem; padding: 0.6rem 1.25rem; }
+        .btn-login:hover { color: var(--accent-blue); }
+        .btn-register {
+            text-decoration: none; background-color: var(--text-main); color: white;
+            padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 600; font-size: 0.95rem;
+            transition: background-color 0.2s;
+        }
+        .btn-register:hover { background-color: #1e293b; }
+        .section-header { text-align: center; margin-bottom: 2.5rem; padding: 0 1rem; }
+        .section-header h2 { font-family: "Georgia", serif; font-size: 2.25rem; font-weight: 500; margin-bottom: 0.5rem; }
+        .section-header p { font-size: 1rem; color: var(--text-muted); }
+        .welcome-hero { text-align: center; max-width: 800px; margin: 3rem auto 1.5rem; padding: 0 1.5rem; }
+        .welcome-hero h1 { font-family: "Georgia", serif; font-size: 2.75rem; font-weight: 500; margin-bottom: 1.25rem; }
+        .welcome-hero p { color: var(--text-muted); font-size: 1rem; line-height: 1.6; }
+        .booking-container { width: 100%; max-width: var(--max-width); margin: 0 auto 5rem; padding: 0 2rem; }
+        .booking-card {
+            background-color: var(--card-bg); border-radius: 24px; padding: 3rem;
+            box-shadow: 0 10px 40px rgba(15,23,42,0.03); border: 1px solid var(--border-color);
+        }
+        .section-label { display: flex; align-items: center; gap: 0.5rem; font-size: 0.95rem; font-weight: 600; margin-bottom: 0.75rem; }
+        .section-label svg { width: 18px; height: 18px; color: var(--accent-blue); }
+        .date-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem; }
+        .input-control {
+            width: 100%; padding: 1rem; border: 1px solid var(--border-color); border-radius: 12px;
+            background-color: #f8fafc; font-size: 0.95rem; outline: none; transition: all 0.2s;
+        }
+        .input-control:focus { border-color: var(--accent-blue); background-color: white; }
+        .guests-container { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; margin-bottom: 2rem; }
+        .counter-box { border: 1px solid var(--border-color); border-radius: 12px; padding: 1rem; background: #f8fafc; }
+        .counter-box .label-desc { font-size: 0.85rem; font-weight: 600; }
+        .counter-box .sub-desc { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.75rem; }
+        .counter-controls { display: flex; align-items: center; justify-content: space-between; margin-top: 0.5rem; }
+        .btn-counter {
+            width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border-color);
+            background: white; font-size: 1.2rem; font-weight: bold; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; user-select: none;
+        }
+        .counter-value { font-size: 1rem; font-weight: 600; }
+        .room-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; margin-bottom: 2rem; }
+        .room-label { cursor: pointer; display: block; }
+        .room-card { border: 1px solid var(--border-color); border-radius: 16px; padding: 1.5rem; transition: all 0.2s; background: white; }
+        .room-radio { position: absolute; opacity: 0; width: 0; height: 0; }
+        .room-radio:checked + .room-card { border: 2px solid var(--accent-blue); padding: calc(1.5rem - 1px); }
+        .room-name { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.5rem; }
+        .room-price { font-size: 1.4rem; font-weight: 700; color: #2563eb; }
+        .room-unit { font-size: 0.8rem; color: var(--text-muted); font-weight: normal; }
+        .discount-banner {
+            background: #f8fafc; border: 1px solid var(--border-color); border-radius: 12px;
+            padding: 1.25rem; display: flex; align-items: center; gap: 0.75rem;
+            margin-bottom: 2rem; font-size: 0.95rem; font-weight: 500; cursor: pointer;
+        }
+        .btn-submit {
+            background-color: var(--primary-color); color: white; border: none;
+            width: 100%; padding: 1.25rem; border-radius: 14px; font-size: 1.1rem; font-weight: 600;
+            cursor: pointer; transition: background-color 0.2s;
+            box-shadow: 0 4px 12px rgba(191,163,147,0.2);
+        }
+        .btn-submit:hover { background-color: var(--primary-hover); }
+        .facilities-section { max-width: var(--max-width); margin: 0 auto 5rem; padding: 0 2rem; }
+        .facilities-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+        .facility-card { background: white; border: 1px solid var(--border-color); border-radius: 16px; padding: 2rem; }
+        .facility-icon-box {
+            width: 48px; height: 48px; background: #f0f4ff; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center; margin-bottom: 1.25rem; color: var(--accent-blue);
+        }
+        .facility-icon-box svg { width: 24px; height: 24px; }
+        .facility-card h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.5rem; }
+        .facility-card p { font-size: 0.9rem; color: var(--text-muted); line-height: 1.5; }
+        .location-section { max-width: var(--max-width); margin: 0 auto 5rem; padding: 0 2rem; width: 100%; }
+        .location-card { background: white; border: 1px solid var(--border-color); border-radius: 24px; overflow: hidden; }
+        .map-mockup { height: 300px; background: #f4f2ee; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; border-bottom: 1px solid var(--border-color); }
+        .map-pin-container { text-align: center; }
+        .map-pin-icon { color: var(--accent-blue); width: 40px; height: 40px; }
+        .map-address-title { font-weight: 600; font-size: 1.05rem; margin-top: 0.5rem; }
+        .map-address-sub { font-size: 0.85rem; color: var(--text-muted); }
+        .location-details-box { padding: 2rem 2.5rem; }
+        .location-details-box h4 { font-size: 1rem; font-weight: 600; margin-bottom: 1rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+        .access-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 3rem; }
+        .access-item { display: flex; align-items: center; font-size: 0.95rem; }
+        .access-item::before { content: "•"; color: var(--accent-blue); font-weight: bold; display: inline-block; width: 1.25rem; font-size: 1.2rem; }
+        .gallery-section { max-width: var(--max-width); margin: 0 auto 6rem; padding: 0 2rem; }
+        .gallery-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; }
+        .gallery-item { border-radius: 16px; overflow: hidden; height: 240px; position: relative; }
+        .gallery-item img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s; }
+        .gallery-item:hover img { transform: scale(1.04); }
+
+        /* ── Validation error ── */
+        .date-error { display: none; color: #dc2626; font-size: 0.82rem; margin-top: 0.35rem; }
+
+        @media (max-width: 968px) { .facilities-grid { grid-template-columns: 1fr; } .gallery-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 768px) { .date-row, .guests-container, .room-grid { grid-template-columns: 1fr; } .booking-card { padding: 1.5rem; } .nav-menu { display: none; } .gallery-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="logo">Raia Hotel</div>
+        <ul class="nav-menu">
+            <li><a href="index.html" class="nav-item">Home</a></li>
+            <li><a href="#" class="nav-item">Rooms</a></li>
+            <li><a href="#facilities" class="nav-item">Facilities</a></li>
+            <li><a href="#" class="nav-item">About Us</a></li>
+        </ul>
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+            <a href="login.jsp" class="btn-login">Sign In</a>
+            <a href="register.jsp" class="btn-register">Sign Up</a>
+        </div>
+    </header>
+
+    <section class="welcome-hero">
+        <h1>Welcome to Raia Hotel</h1>
+        <p>Experience unparalleled luxury and comfort at Raia Hotel. Nestled in the heart of the city, our boutique hotel offers a perfect blend of modern amenities and timeless elegance.</p>
+    </section>
+
+    <main class="booking-container">
+        <div class="booking-card">
+            <form id="bookingForm">
+                <div class="date-row">
+                    <div>
+                        <div class="section-label">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                            Check-in Date
+                        </div>
+                        <input type="date" name="checkIn" id="checkIn" class="input-control" required>
+                    </div>
+                    <div>
+                        <div class="section-label">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                            Check-out Date
+                        </div>
+                        <input type="date" name="checkOut" id="checkOut" class="input-control" required>
+                        <div class="date-error" id="dateError">Check-out must be after check-in.</div>
+                    </div>
+                </div>
+
+                <div class="section-label">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 005.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    Number of Guests
+                </div>
+                <div class="guests-container">
+                    <div class="counter-box">
+                        <div class="label-desc">Adults</div>
+                        <div class="sub-desc">&nbsp;</div>
+                        <div class="counter-controls">
+                            <div class="btn-counter" onclick="changeQty('adultCount', -1)">−</div>
+                            <span class="counter-value" id="adultCountLabel">1</span>
+                            <input type="hidden" id="adultCount" value="1">
+                            <div class="btn-counter" onclick="changeQty('adultCount', 1)">+</div>
+                        </div>
+                    </div>
+                    <div class="counter-box">
+                        <div class="label-desc">Children</div>
+                        <div class="sub-desc">(2–12 yrs)</div>
+                        <div class="counter-controls">
+                            <div class="btn-counter" onclick="changeQty('childCount', -1)">−</div>
+                            <span class="counter-value" id="childCountLabel">0</span>
+                            <input type="hidden" id="childCount" value="0">
+                            <div class="btn-counter" onclick="changeQty('childCount', 1)">+</div>
+                        </div>
+                    </div>
+                    <div class="counter-box">
+                        <div class="label-desc">Infants</div>
+                        <div class="sub-desc">(0–2 yrs)</div>
+                        <div class="counter-controls">
+                            <div class="btn-counter" onclick="changeQty('infantCount', -1)">−</div>
+                            <span class="counter-value" id="infantCountLabel">0</span>
+                            <input type="hidden" id="infantCount" value="0">
+                            <div class="btn-counter" onclick="changeQty('infantCount', 1)">+</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-label">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                    Room Type
+                </div>
+                <div class="room-grid">
+                    <label class="room-label">
+                        <input type="radio" name="roomType" value="Deluxe Room" class="room-radio" checked>
+                        <div class="room-card">
+                            <div class="room-name">Deluxe Room</div>
+                            <div class="room-price">RM299 <span class="room-unit">per night</span></div>
+                        </div>
+                    </label>
+                    <label class="room-label">
+                        <input type="radio" name="roomType" value="Supreme Room" class="room-radio">
+                        <div class="room-card">
+                            <div class="room-name">Supreme Room</div>
+                            <div class="room-price">RM449 <span class="room-unit">per night</span></div>
+                        </div>
+                    </label>
+                    <label class="room-label">
+                        <input type="radio" name="roomType" value="Super Supreme Suite" class="room-radio">
+                        <div class="room-card">
+                            <div class="room-name">Super Supreme Suite</div>
+                            <div class="room-price">RM699 <span class="room-unit">per night</span></div>
+                        </div>
+                    </label>
+                </div>
+
+                <label class="discount-banner">
+                    <input type="checkbox" id="seniorDiscount"> Senior Citizen (Get 10% discount)
+                </label>
+
+                <button type="submit" class="btn-submit">Continue to Booking</button>
+            </form>
+        </div>
+    </main>
+
+    <section class="facilities-section" id="facilities">
+        <div class="section-header">
+            <h2>Hotel Facilities</h2>
+            <p>Everything you need for a perfect stay</p>
+        </div>
+        <div class="facilities-grid">
+            <div class="facility-card">
+                <div class="facility-icon-box"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg></div>
+                <h3>Free Wi-Fi</h3><p>High-speed internet throughout the property</p>
+            </div>
+            <div class="facility-card">
+                <div class="facility-icon-box"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.343l-.707-.707M14 12a2 2 0 11-4 0 2 2 0 014 0z"/></svg></div>
+                <h3>Breakfast Included</h3><p>Complimentary breakfast buffet daily</p>
+            </div>
+            <div class="facility-card">
+                <div class="facility-icon-box"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg></div>
+                <h3>Fitness Center</h3><p>24/7 gym access with modern equipment</p>
+            </div>
+            <div class="facility-card">
+                <div class="facility-icon-box"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 15.546c-.523 0-1.046.151-1.5.454a2.704 2.704 0 01-3 0 2.704 2.704 0 00-3 0 2.704 2.704 0 01-3 0 2.704 2.704 0 00-3 0 2.701 2.701 0 00-1.5-.454M9 6v2m3-2v2m3-2v2M9 3h.01M12 3h.01M15 3h.01M21 21v-7a2 2 0 00-2-2H5a2 2 0 00-2 2v7h18z"/></svg></div>
+                <h3>Fine Dining</h3><p>Award-winning restaurant on-site</p>
+            </div>
+            <div class="facility-card">
+                <div class="facility-icon-box"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg></div>
+                <h3>Free Parking</h3><p>Secure parking for all guests</p>
+            </div>
+            <div class="facility-card">
+                <div class="facility-icon-box"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg></div>
+                <h3>Spa & Wellness</h3><p>Rejuvenating treatments and massages</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="location-section">
+        <div class="section-header">
+            <h2>Our Location</h2>
+            <p>Perfectly situated for your convenience</p>
+        </div>
+        <div class="location-card">
+            <div class="map-mockup">
+                <div class="map-pin-container">
+                    <svg class="map-pin-icon" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/></svg>
+                    <div class="map-address-title">123 Luxury Avenue</div>
+                    <div class="map-address-sub">City Center, 10001</div>
+                </div>
+            </div>
+            <div class="location-details-box">
+                <h4>Easy Access to:</h4>
+                <div class="access-grid">
+                    <div class="access-item">International Airport (5 km)</div>
+                    <div class="access-item">Shopping Mall (2 km)</div>
+                    <div class="access-item">Business District (3 km)</div>
+                    <div class="access-item">Tourist Attractions (1 km)</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="gallery-section">
+        <div class="section-header">
+            <h2>Gallery</h2>
+            <p>Discover the beauty of Raia Hotel</p>
+        </div>
+        <div class="gallery-grid">
+            <div class="gallery-item"><img src="https://www.raiahotels.com.my/media/uploads/social_media_wall/TB_Cafe-Raia_Hotels-Malaysia.jpg?q=pr:sharp/rs:fill/w:600/h:500/f:jpg" alt="Raia Hotels Cafe"></div>
+            <div class="gallery-item"><img src="https://www.raiahotels.com.my/media/uploads/social_media_wall/Exterior_view2-Raia_Hotels-Malaysia.jpg?q=pr:sharp/rs:fill/w:600/h:500/f:jpg" alt="Exterior View"></div>
+            <div class="gallery-item"><img src="https://www.raiahotels.com.my/media/uploads/page_setup_images/Lobby_3-Raia_Hotel-Malaysia.jpg?q=pr:sharp/rs:fill/w:1900/h:1000/q:100/f:jpg" alt="Hotel Lobby"></div>
+            <div class="gallery-item"><img src="https://www.raiahotels.com.my/media/uploads/galeriahoteles/Exterior_View-Raia_Hotel_Kuching-Malaysia.jpg?q=pr:sharp/rs:fill/w:600/h:500/f:jpg" alt="Raia Hotel Kuching"></div>
+        </div>
+    </section>
+
+    <script>
+        // ── Counter buttons ──
+        function changeQty(fieldId, delta) {
+            var input = document.getElementById(fieldId);
+            var label = document.getElementById(fieldId + 'Label');
+            var val   = parseInt(input.value) + delta;
+            var min   = (fieldId === 'adultCount') ? 1 : 0;
+            if (val >= min) { input.value = val; label.innerText = val; }
+        }
+
+        // ── Date validation ──
+        var today = new Date().toISOString().split('T')[0];
+        document.getElementById('checkIn').min  = today;
+        document.getElementById('checkOut').min = today;
+
+        document.getElementById('checkIn').addEventListener('change', function () {
+            document.getElementById('checkOut').min = this.value;
+            if (document.getElementById('checkOut').value &&
+                document.getElementById('checkOut').value <= this.value) {
+                document.getElementById('checkOut').value = '';
+            }
+        });
+
+        // ── BUG FIX: Save booking data to sessionStorage before going to login ──
+        document.getElementById('bookingForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            var checkIn  = document.getElementById('checkIn').value;
+            var checkOut = document.getElementById('checkOut').value;
+            var errDiv   = document.getElementById('dateError');
+
+            if (!checkIn || !checkOut) {
+                alert('Please select both check-in and check-out dates.');
+                return;
+            }
+            if (checkOut <= checkIn) {
+                errDiv.style.display = 'block';
+                return;
+            }
+            errDiv.style.display = 'none';
+
+            var selectedRoom = document.querySelector('input[name="roomType"]:checked');
+            var isSenior     = document.getElementById('seniorDiscount').checked;
+
+            // Persist to sessionStorage so booking.jsp can pre-fill the form
+            sessionStorage.setItem('booking_checkIn',  checkIn);
+            sessionStorage.setItem('booking_checkOut', checkOut);
+            sessionStorage.setItem('booking_roomType', selectedRoom ? selectedRoom.value : 'Deluxe Room');
+            sessionStorage.setItem('booking_adults',   document.getElementById('adultCount').value);
+            sessionStorage.setItem('booking_senior',   isSenior ? 'true' : 'false');
+
+            // Redirect to login; after sign-in the user lands on booking.jsp
+            window.location.href = 'login.jsp';
+        });
+    </script>
+</body>
+</html>

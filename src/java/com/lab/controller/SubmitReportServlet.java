@@ -1,15 +1,13 @@
 package com.lab.controller;
 
-import com.lab.model.RoomReport;  // FIX: was wrongly importing com.model.RoomReport
+import com.lab.model.RoomReport;
+import com.lab.dao.RoomReportDAO; // IMPORT DAO BARU
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;  
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
 
 @WebServlet(name = "SubmitReportServlet", urlPatterns = {"/SubmitReportServlet"})
 public class SubmitReportServlet extends HttpServlet {
@@ -29,24 +27,19 @@ public class SubmitReportServlet extends HttpServlet {
         String priority = request.getParameter("priority");
         String description = request.getParameter("description");
 
+        // Membina objek entiti laporan
         RoomReport newReport = new RoomReport(roomNumber, category, priority, description);
 
-        HttpSession session = request.getSession();
-        @SuppressWarnings("unchecked")
-        List<RoomReport> reportList = (List<RoomReport>) session.getAttribute("reportList");
+        // Panggil DAO untuk simpan terus ke jadual `room_reports` MySQL
+        RoomReportDAO reportDao = new RoomReportDAO();
+        boolean isSaved = reportDao.createReport(newReport);
 
-        if (reportList == null) {
-            reportList = new ArrayList<>();
+        if (isSaved) {
+            // Berjaya simpan, hantar ke halaman status pengurusan aduan
+            response.sendRedirect("RoomReportManagement.jsp");
+        } else {
+            // Jika gagal, kembali ke borang bersama parameter ralat
+            response.sendRedirect("CreateReport.jsp?error=dbsavefailed");
         }
-
-        reportList.add(newReport);
-        session.setAttribute("reportList", reportList);
-
-        response.sendRedirect("ReportManagement.jsp");
-    }
-
-    @Override
-    public String getServletInfo() {
-        return "Submit Report Servlet";
     }
 }

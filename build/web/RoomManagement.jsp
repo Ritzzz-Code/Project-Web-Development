@@ -1,134 +1,229 @@
 <%-- 
     Document   : RoomManagement
-    Created on : 28 Apr 2026, 2:57:08 pm
+    Created on : 28 Apr 2026, 2:57:08 pm
     Author     : radil
 --%>
 
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
+<%@page import="com.lab.dao.RoomDAO"%>
+<%@page import="com.lab.model.Room"%>
+<%@page import="java.util.List"%>
+
+<%
+    // Membina objek DAO untuk berinteraksi dengan database
+    RoomDAO roomDao = new RoomDAO();
+
+    // 1. PROSES POST: Menerima input jika borang dihantar
+    String action = request.getParameter("action");
+    if ("add".equals(action)) {
+        String roomNo = request.getParameter("roomNumber");
+        String priceStr = request.getParameter("roomPrice");
+        String roomType = request.getParameter("roomType");
+        String housekeeping = request.getParameter("housekeeping") != null ? "Clean" : "Dirty";
+
+        if (roomNo != null && !roomNo.trim().isEmpty() && priceStr != null) {
+            try {
+                double price = Double.parseDouble(priceStr);
+                Room newRoom = new Room(roomNo.trim(), roomType, price, "Available", housekeeping);
+                
+                // Simpan ke MySQL
+                roomDao.addRoom(newRoom);
+                
+                // Refresh halaman untuk mengelakkan submit berulang
+                response.sendRedirect("RoomManagement.jsp?success=added");
+                return;
+            } catch (Exception e) {
+                out.print("<script>alert('Ralat pemprosesan: " + e.getMessage() + "');</script>");
+            }
+        }
+    }
+
+    // 2. PROSES GET: Menerima request padam bilik
+    if ("delete".equals(action)) {
+        String roomNoToDelete = request.getParameter("roomNo");
+        if (roomNoToDelete != null) {
+            roomDao.deleteRoom(roomNoToDelete);
+            response.sendRedirect("RoomManagement.jsp?success=deleted");
+            return;
+        }
+    }
+
+    // 3. AMBIL DATA TERBARU: Sentiasa baca senarai bilik terkini dari MySQL
+    List<Room> allRooms = roomDao.getAllRooms();
+%>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Room Management System</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <title>Admin - Room Management System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
+    <style>
+        .admin-badge {
+            background-color: #e1f5fe;
+            color: #0288d1;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 15px;
+        }
+        .room-item-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            border-left: 4px solid #0288d1;
+        }
+        .room-info h5 {
+            margin: 0 0 4px 0;
+            font-size: 15px;
+            color: #333;
+        }
+        .room-info span {
+            font-size: 13px;
+            color: #666;
+        }
+        .btn-delete {
+            background-color: #ffdde1;
+            color: #c62828;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 12px;
+            transition: 0.2s;
+            text-decoration: none;
+        }
+        .btn-delete:hover {
+            background-color: #c62828;
+            color: white;
+        }
+        .empty-message {
+            text-align: center;
+            color: #999;
+            font-style: italic;
+            padding: 20px;
+        }
+        /* Style untuk input jenis bilik tersembunyi */
+        .room-card { cursor: pointer; }
+        .room-card.selected { border: 2px solid #0288d1; background-color: #e1f5fe; }
+    </style>
 </head>
+
+<header class="navbar">
+        <div class="logo">Raia Hotel</div>
+        <ul class="nav-menu">
+           <li><a href="index.html" class="nav-item">Home</a></li>
+            <li><a href="booking.jsp" class="nav-item">Bookings</a></li>
+            <li><a href="ReportManagement.jsp" class="nav-item"  >Reports</a></li>
+            <li><a href="RoomReportManagement.jsp" class="nav-item"  >Room Status</a></li>
+            <li><a href="RoomManagement.jsp" class="nav-item" style="color: var(--accent-blue, #2563eb);">Room Management</a></li>
+        </ul>
+        <div style="display: flex; align-items: center; gap: 1rem; font-size: 0.9rem;">
+            <a href="login.jsp" class="btn-login" style="color: #ef4444; font-weight:600;">Logout</a>
+        </div>
+    </header>
+
 <body>
 
 <div class="main-wrapper">
-    <div class="booking-container">
+    <form class="booking-container" action="RoomManagement.jsp" method="POST" onsubmit="return validateForm()">
+        <input type="hidden" name="action" value="add">
+        <input type="hidden" name="roomType" id="selected-room-type" value="Deluxe Room">
+
+        <span class="admin-badge">Admin Panel</span>
+        <h2 style="margin-top: 0; margin-bottom: 20px;">Tambah Bilik Baru</h2>
+        
         <div class="section-row">
             <div class="input-group">
-                <label>Check-in Date</label>
-                <input type="date" id="checkin" onchange="updateManagement()">
+                <label>Nombor Bilik</label>
+                <input type="text" name="roomNumber" id="room-number" placeholder="Contoh: 101, 204" required>
             </div>
             <div class="input-group">
-                <label>Check-out Date</label>
-                <input type="date" id="checkout" onchange="updateManagement()">
+                <label>Harga Per Malam (RM)</label>
+                <input type="number" step="0.01" name="roomPrice" id="room-price" placeholder="Contoh: 299" required>
             </div>
         </div>
 
-        <label>Number of Guests</label>
-        <div class="guest-grid">
-            <div class="guest-box">
-                <label>Adults</label>
-                <div class="counter"><button onclick="changeQty('adults', -1)">-</button><span id="adults">1</span><button onclick="changeQty('adults', 1)">+</button></div>
-            </div>
-            <div class="guest-box">
-                <label>Children</label>
-                <div class="counter"><button onclick="changeQty('kids', -1)">-</button><span id="kids">0</span><button onclick="changeQty('kids', 1)">+</button></div>
-            </div>
-            <div class="guest-box">
-                <label>Infants</label>
-                <div class="counter"><button onclick="changeQty('infants', -1)">-</button><span id="infants">0</span><button onclick="changeQty('infants', 1)">+</button></div>
-            </div>
-        </div>
-
-        <label style="margin-top:20px">Room Type</label>
+        <label style="margin-top:20px">Jenis Bilik</label>
         <div class="room-grid">
-            <div class="room-card selected" onclick="selectRoom(this, 299, 'Deluxe Room')">
+            <div class="room-card selected" onclick="setRoomType(this, 'Deluxe Room')">
                 <h4>Deluxe Room</h4>
-                <div class="room-price">RM299</div>
             </div>
-            <div class="room-card" onclick="selectRoom(this, 449, 'Supreme Room')">
+            <div class="room-card" onclick="setRoomType(this, 'Supreme Room')">
                 <h4>Supreme Room</h4>
-                <div class="room-price">RM449</div>
             </div>
-            <div class="room-card" onclick="selectRoom(this, 699, 'Super Supreme Suite')">
+            <div class="room-card" onclick="setRoomType(this, 'Super Supreme Suite')">
                 <h4>Super Supreme</h4>
-                <div class="room-price">RM699</div>
             </div>
         </div>
 
+        <label style="margin-top:20px">Status Housekeeping Awal</label>
         <div class="discount-row">
-            <input type="checkbox" id="senior" onchange="updateManagement()">
-            <label for="senior" style="margin:0">Senior Citizen (10% Discount)</label>
+            <input type="checkbox" name="housekeeping" id="housekeeping" checked value="Clean">
+            <label for="housekeeping" style="margin:0">Bilik sedia bersih (Clean)</label>
         </div>
-
-        <label>Promo Code</label>
-        <input type="text" id="promo" placeholder="Enter code" oninput="updateManagement()">
         
-        <button class="continue-btn" onclick="alert('Booking Confirmed!')">Continue to Booking</button>
-    </div>
+        <button type="submit" class="continue-btn" style="background-color: #0288d1; border: none; color: white; width: 100%; padding: 12px; border-radius: 4px; font-weight: bold; margin-top: 20px; cursor: pointer;">
+            Simpan Bilik Baru
+        </button>
+    </form>
 
-    <div class="summary-panel">
-        <h3>Booking Summary</h3>
-        <div class="summary-item"><span>Room:</span> <b id="sum-room">Deluxe Room</b></div>
-        <div class="summary-item"><span>Nights:</span> <b id="sum-nights">0</b></div>
-        <div class="summary-item"><span>Base Price:</span> <b id="sum-base">RM0</b></div>
-        <div id="discount-display" class="summary-item" style="color: green; display:none;">
-            <span>Discount (10%):</span> <b id="sum-discount">-RM0</b>
-        </div>
-        <div class="total-price">
-            Total: <span id="sum-total">RM299</span>
+    <div class="summary-panel" style="max-height: 80vh; overflow-y: auto;">
+        <h3 style="margin-top: 0;">Senarai Bilik Sedia Ada (Database)</h3>
+        <div id="room-list-container">
+            <%
+                if (allRooms == null || allRooms.isEmpty()) {
+            %>
+                <div class="empty-message">Tiada bilik dalam sistem. Sila tambah bilik baru.</div>
+            <%
+                } else {
+                    for (Room r : allRooms) {
+            %>
+                <div class="room-item-row">
+                    <div class="room-info">
+                        <h5>Bilik <%= r.getRoomNo() %> - <%= r.getRoomType() %></h5>
+                        <span>RM <%= String.format("%.2f", r.getPricePerNight()) %>/malam | Status: <%= r.getStatus() %> | <%= r.getHousekeeping() %></span>
+                    </div>
+                    <a href="RoomManagement.jsp?action=delete&roomNo=<%= r.getRoomNo() %>" class="btn-delete" onclick="return confirm('Adakah anda pasti mahu membuang bilik <%= r.getRoomNo() %>?')">
+                        Buang
+                    </a>
+                </div>
+            <%
+                    }
+                }
+            %>
         </div>
     </div>
 </div>
 
 <script>
-    let selectedPrice = 299;
-    let roomName = "Deluxe Room";
-
-    function changeQty(id, change) {
-        let el = document.getElementById(id);
-        let val = parseInt(el.innerText) + change;
-        if (val >= 0) { el.innerText = val; updateManagement(); }
-    }
-
-    function selectRoom(el, price, name) {
+    // Fungsi JavaScript untuk menukar jenis bilik aktif pada borang UI
+    function setRoomType(el, typeName) {
         document.querySelectorAll('.room-card').forEach(c => c.classList.remove('selected'));
         el.classList.add('selected');
-        selectedPrice = price;
-        roomName = name;
-        updateManagement();
+        
+        // Kemaskini input tersembunyi supaya nilainya dihantar ke Java
+        document.getElementById('selected-room-type').value = typeName;
     }
 
-    function updateManagement() {
-        const cin = new Date(document.getElementById('checkin').value);
-        const cout = new Date(document.getElementById('checkout').value);
-        const isSenior = document.getElementById('senior').checked;
-        
-        let nights = (cout - cin) / (1000 * 60 * 60 * 24);
-        nights = nights > 0 ? nights : 0;
-
-        let baseTotal = selectedPrice * (nights || 1); // Default to 1 night if no date
-        let discount = isSenior ? baseTotal * 0.10 : 0;
-        let finalTotal = baseTotal - discount;
-
-        // Update UI
-        document.getElementById('sum-room').innerText = roomName;
-        document.getElementById('sum-nights').innerText = nights;
-        document.getElementById('sum-base').innerText = "RM" + baseTotal.toFixed(2);
-        document.getElementById('sum-total').innerText = "RM" + finalTotal.toFixed(2);
-        
-        const discDiv = document.getElementById('discount-display');
-        if(discount > 0) {
-            discDiv.style.display = 'flex';
-            document.getElementById('sum-discount').innerText = "-RM" + discount.toFixed(2);
-        } else {
-            discDiv.style.display = 'none';
+    // Validasi ringkas sebelum form dihantar ke server
+    function validateForm() {
+        const roomNo = document.getElementById('room-number').value.trim();
+        const price = document.getElementById('room-price').value.trim();
+        if(roomNo === "" || price === "") {
+            alert("Sila penuhkan semua ruangan borang!");
+            return false;
         }
+        return true;
     }
 </script>
 

@@ -31,4 +31,7 @@ public class RoomReport {
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
     public String getReportedDate() { return reportedDate; }
+    
+    public void setReportId(String reportId) { this.reportId = reportId; }
+public void setReportedDate(String reportedDate) { this.reportedDate = reportedDate; }
 }

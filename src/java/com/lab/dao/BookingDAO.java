@@ -90,39 +90,49 @@ public class BookingDAO {
         return list;
     }
 
-    // ── Check room availability against actual limits ──
+    // ── Check room availability for a date range ─────────────────────────────
+    // ── Check room availability based on total rooms registered by Admin ─────
     public boolean isRoomAvailable(String roomType, LocalDate checkIn, LocalDate checkOut) {
-        String query = "SELECT COUNT(*) FROM bookings " +
-                       "WHERE room_type = ? AND check_in < ? AND check_out > ?";
+        // 1. Kira berapa buah bilik jenis ini yang didaftarkan oleh Admin
+        String countTotalRoomsQuery = "SELECT COUNT(*) FROM rooms WHERE room_type = ?";
+        
+        // 2. Kira berapa buah bilik jenis ini yang sudah ditempah pada tarikh bertindih
+        String countBookedRoomsQuery = "SELECT COUNT(*) FROM bookings " +
+                                       "WHERE room_type = ? AND check_in < ? AND check_out > ?";
+        
         Connection conn = DBConnection.getConnection();
-        if (conn == null) return true;
-        try (PreparedStatement ps = conn.prepareStatement(query)) {
-            ps.setString(1, roomType);
-            ps.setDate(2,   Date.valueOf(checkOut));
-            ps.setDate(3,   Date.valueOf(checkIn));
-            ResultSet rs = ps.executeQuery();
+        if (conn == null) return true; // Fail-safe
+        
+        try {
+            int totalRooms = 0;
+            int bookedRooms = 0;
             
-            if (rs.next()) {
-                int activeBookingsCount = rs.getInt(1);
-                int maxCapacityLimit = 0;
-                
-                // Enforce your exact property tier capacity bounds
-                if ("Deluxe Room".equalsIgnoreCase(roomType)) {
-                    maxCapacityLimit = 10;
-                } else if ("Supreme Room".equalsIgnoreCase(roomType)) {
-                    maxCapacityLimit = 5;
-                } else if ("Super Supreme Suite".equalsIgnoreCase(roomType)) {
-                    maxCapacityLimit = 2;
+            // Dapatkan jumlah bilik sedia ada
+            try (PreparedStatement ps1 = conn.prepareStatement(countTotalRoomsQuery)) {
+                ps1.setString(1, roomType);
+                try (ResultSet rs1 = ps1.executeQuery()) {
+                    if (rs1.next()) totalRooms = rs1.getInt(1);
                 }
-                
-                // Available if total active bookings do not surpass maximum limit
-                return activeBookingsCount < maxCapacityLimit;
             }
+            
+            // Dapatkan jumlah bilik yang telah ditempah
+            try (PreparedStatement ps2 = conn.prepareStatement(countBookedRoomsQuery)) {
+                ps2.setString(1, roomType);
+                ps2.setDate(2, Date.valueOf(checkOut));
+                ps2.setDate(3, Date.valueOf(checkIn));
+                try (ResultSet rs2 = ps2.executeQuery()) {
+                    if (rs2.next()) bookedRooms = rs2.getInt(1);
+                }
+            }
+            
+            // Bilik masih ada jika jumlah tempahan belum memenuhkan kapasiti bilik fizikal
+            return bookedRooms < totalRooms;
+            
         } catch (SQLException e) {
             System.err.println("isRoomAvailable SQL error: " + e.getMessage());
+            return true;
         } finally {
             try { conn.close(); } catch (SQLException e) { /* ignore */ }
         }
-        return true;
     }
 }

@@ -1,18 +1,87 @@
+<%-- 
+    Document   : RoomReportManagement
+    Created on : 28 Apr 2026, 2:57:28 pm
+    Author     : radil
+--%>
+
+<%@page import="com.lab.util.DBConnection"%>
+<%@page import="java.sql.Connection"%>
+<%@page import="java.sql.PreparedStatement"%>
+<%@page import="java.sql.ResultSet"%>
+<%@page import="java.util.List"%>
+<%@page import="com.lab.model.RoomReport"%>
+<%@page import="com.lab.dao.RoomReportDAO"%>
+<%@page import="java.time.format.DateTimeFormatter"%>
+<%@page import="java.time.LocalDate"%>
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
-<%@ page import="java.util.List" %>
-<%@ page import="com.lab.model.RoomReport" %>
-<%@ page import="com.lab.model.User" %>
+
 <%
-    // Session guard: only Admin/Staff
-    User currentUser = (User) session.getAttribute("currentUser");
-    if (currentUser == null) {
-        response.sendRedirect("login.jsp");
-        return;
+    // Membina objek DAO untuk berinteraksi dengan database
+    RoomReportDAO reportDao = new RoomReportDAO();
+
+    // 1. PROSES AKSI AMBIL DARI LINK URL (GET REQUEST)
+    String action = request.getParameter("action");
+    
+    // PROSES PADAM DATA MELALUI DAO
+    if ("delete".equals(action)) {
+        String rptIdStr = request.getParameter("id");
+        if (rptIdStr != null) {
+            // Bersihkan format "#RPT-123" kepada angka "123" sahaja
+            String cleanedId = rptIdStr.replace("#RPT-", "");
+            int id = Integer.parseInt(cleanedId);
+            
+            // Memanggil fungsi padam dari DAO
+            boolean isDeleted = reportDao.deleteReport(id);
+            if(isDeleted) {
+                response.sendRedirect("RoomReportManagement.jsp?success=deleted");
+                return;
+            }
+        }
     }
-    if (!"Admin".equals(currentUser.getRole()) && !"Staff".equals(currentUser.getRole())) {
-        response.sendRedirect("booking.jsp");
-        return;
+    
+    // PROSES TUKAR STATUS DATA MELALUI DAO
+    if ("updateStatus".equals(action)) {
+        String rptIdStr = request.getParameter("id");
+        String currentStatus = request.getParameter("currentStatus");
+        
+        if (rptIdStr != null && currentStatus != null) {
+            String cleanedId = rptIdStr.replace("#RPT-", "");
+            int id = Integer.parseInt(cleanedId);
+            
+            // Tentukan fasa status seterusnya
+            String nextStatus = "Pending";
+            if ("Pending".equals(currentStatus)) nextStatus = "In Progress";
+            else if ("In Progress".equals(currentStatus)) nextStatus = "Resolved";
+            else if ("Resolved".equals(currentStatus)) nextStatus = "Pending";
+            
+            // Memanggil fungsi kemaskini dari DAO
+            boolean isUpdated = reportDao.updateReportStatus(id, nextStatus);
+            if(isUpdated) {
+                response.sendRedirect("RoomReportManagement.jsp?success=updated");
+                return;
+            }
+        }
     }
+
+    // 2. KIRA JUMLAH KAD STATISTIK SECARA LIVE DARI DATABASE
+    int totalRooms = 0;
+    int availableRooms = 0;
+    int reportedIssues = 0;
+    
+    try (Connection connStat = DBConnection.getConnection()) {
+        try (PreparedStatement ps = connStat.prepareStatement("SELECT COUNT(*) FROM rooms"); ResultSet rs = ps.executeQuery()) {
+            if (rs.next()) totalRooms = rs.getInt(1);
+        }
+        try (PreparedStatement ps = connStat.prepareStatement("SELECT COUNT(*) FROM rooms WHERE status = 'Available'"); ResultSet rs = ps.executeQuery()) {
+            if (rs.next()) availableRooms = rs.getInt(1);
+        }
+        try (PreparedStatement ps = connStat.prepareStatement("SELECT COUNT(*) FROM room_reports WHERE status IN ('Pending', 'In Progress')"); ResultSet rs = ps.executeQuery()) {
+            if (rs.next()) reportedIssues = rs.getInt(1);
+        }
+    } catch (Exception ignored) {}
+
+    // 3. AMBIL DATA TERBARU LAPORAN UNTUK JADUAL DI BAWAH
+    List<RoomReport> reports = reportDao.getAllReports();
 %>
 <!DOCTYPE html>
 <html lang="en">
@@ -20,7 +89,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Room Report Management - Raia Hotel</title>
-    <%-- BUG FIX: Use styles.css (same as CreateReport.jsp) for consistency --%>
     <link rel="stylesheet" href="styles.css">
     <style>
         /* ── Stats Grid ── */
@@ -78,21 +146,21 @@
 </head>
 <body>
 
-    <%-- BUG FIX: Added missing navbar --%>
     <header class="navbar">
         <div class="logo">Raia Hotel</div>
         <ul class="nav-menu">
             <li><a href="index.html" class="nav-item">Home</a></li>
             <li><a href="booking.jsp" class="nav-item">Bookings</a></li>
-            <li><a href="ReportManagement.jsp" class="nav-item" style="color: var(--accent-blue, #2563eb);">Reports</a></li>
-            <li><a href="RoomReportManagement.jsp" class="nav-item">Room Status</a></li>
+            <li><a href="ReportManagement.jsp" class="nav-item" style="color: var(--accent-blue, #2563eb);" >Reports</a></li>
+            <li><a href="RoomReportManagement.jsp" class="nav-item"  >Room Status</a></li>
+            <li><a href="RoomManagement.jsp" class="nav-item">Room Management</a></li>
         </ul>
         <div style="display: flex; align-items: center; gap: 1rem; font-size: 0.9rem;">
             <span>
                 <strong><%= currentUser.getName() %></strong>
                 <span style="color:#64748b; font-size:0.8rem;"> · <%= currentUser.getRole() %></span>
             </span>
-            <a href="login.jsp" class="btn-login" style="color: #ef4444; font-weight:600;">Logout</a>
+            <a href="LogoutServlet" class="btn-login" style="color: #ef4444; font-weight:600; text-decoration:none;">Logout</a>
         </div>
     </header>
 
@@ -103,13 +171,6 @@
                 + New Report
             </a>
         </div>
-
-        <%
-            int totalRooms     = 120;
-            int availableRooms = 98;
-            int reportedIssues = 5;
-            int outOfOrder     = 3;
-        %>
 
         <div class="stats-grid">
             <div class="stat-card">
@@ -159,11 +220,11 @@
         for (RoomReport report : reports) {
             String statusClass = "pending";
             if ("In Progress".equals(report.getStatus())) statusClass = "progress";
-            else if ("Resolved".equals(report.getStatus())) statusClass = "resolved";
+            if ("Resolved".equals(report.getStatus())) statusClass = "resolved";
 
             String priorityClass = "priority-medium";
             if ("High".equals(report.getPriority())) priorityClass = "priority-high";
-            else if ("Low".equals(report.getPriority())) priorityClass = "priority-low";
+            if ("Low".equals(report.getPriority())) priorityClass = "priority-low";
 %>
                     <tr>
                         <td><code><%= report.getReportId() %></code></td>

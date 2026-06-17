@@ -1,9 +1,4 @@
-<%-- 
-    Document   : RoomReportManagement
-    Created on : 28 Apr 2026, 2:57:28 pm
-    Author     : radil
---%>
-
+<%@page import="com.lab.model.User"%>
 <%@page import="com.lab.util.DBConnection"%>
 <%@page import="java.sql.Connection"%>
 <%@page import="java.sql.PreparedStatement"%>
@@ -15,20 +10,23 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 
 <%
-    // Membina objek DAO untuk berinteraksi dengan database
-    com.lab.dao.RoomReportDAO reportDao = new com.lab.dao.RoomReportDAO();
+    User currentUser = (User) session.getAttribute("currentUser");
+    if (currentUser == null) {
+        response.sendRedirect("login.jsp");
+        return;
+    }
+    if (!"Admin".equals(currentUser.getRole()) && !"Staff".equals(currentUser.getRole())) {
+        response.sendRedirect("booking.jsp");
+        return;
+    }
 
-    // 1. PROSES AKSI (POST/GET): Kemaskini Status atau Padam Rekod
+    com.lab.dao.RoomReportDAO reportDao = new com.lab.dao.RoomReportDAO();
     String action = request.getParameter("action");
     
-    // AKSES PADAM ADUAN
     if ("delete".equals(action)) {
-        String rptIdStr = request.getParameter("id"); // Mengambil ID asas (Nombor Int)
+        String rptIdStr = request.getParameter("id");
         if (rptIdStr != null) {
-            // Kita laksanakan query delete terus menggunakan ID int asal pangkalan data
-            // Nota: Jika ID dihantar bersama format "#RPT-123", kita buang teks tersebut
             String cleanedId = rptIdStr.replace("#RPT-", "");
-            
             String deleteQuery = "DELETE FROM room_reports WHERE reportId = ?";
             try (Connection conn = DBConnection.getConnection();
                  PreparedStatement ps = conn.prepareStatement(deleteQuery)) {
@@ -42,7 +40,6 @@
         }
     }
     
-    // AKSES KEMASKINI STATUS ADUAN (Tukar status kitaran: Pending -> In Progress -> Resolved)
     if ("updateStatus".equals(action)) {
         String rptIdStr = request.getParameter("id").replace("#RPT-", "");
         String currentStatus = request.getParameter("currentStatus");
@@ -65,27 +62,22 @@
         }
     }
 
-    // 2. KIRA JUMLAH KAD STATISTIK SECARA DINAMIK
     int totalRooms = 0;
     int availableRooms = 0;
     int reportedIssues = 0;
     
     try (Connection connStat = DBConnection.getConnection()) {
-        // Total Rooms
         try (PreparedStatement ps = connStat.prepareStatement("SELECT COUNT(*) FROM rooms"); ResultSet rs = ps.executeQuery()) {
             if (rs.next()) totalRooms = rs.getInt(1);
         }
-        // Available Rooms
         try (PreparedStatement ps = connStat.prepareStatement("SELECT COUNT(*) FROM rooms WHERE status = 'Available'"); ResultSet rs = ps.executeQuery()) {
             if (rs.next()) availableRooms = rs.getInt(1);
         }
-        // Active Issues (Pending / In Progress)
         try (PreparedStatement ps = connStat.prepareStatement("SELECT COUNT(*) FROM room_reports WHERE status IN ('Pending', 'In Progress')"); ResultSet rs = ps.executeQuery()) {
             if (rs.next()) reportedIssues = rs.getInt(1);
         }
     } catch (Exception ignored) {}
 
-    // 3. AMBIL DATA TERBARU LAPORAN
     List<RoomReport> reports = reportDao.getAllReports();
 %>
 <!DOCTYPE html>
@@ -93,69 +85,100 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hotel Room Report</title>
+    <title>Hotel Room Status Report</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css"/>
     <style>
-        /* CSS Sentuhan Tambahan untuk Butang Tindakan */
-        .btn-status-toggle {
-            background-color: #2563eb; color: white; border: none;
-            padding: 5px 10px; border-radius: 4px; cursor: pointer;
-            font-size: 11px; font-weight: 600; text-decoration: none; display: inline-block;
+        /* Shared clean base layout rules */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            margin: 0;
+            padding: 0;
+            color: #0f172a;
         }
-        .btn-status-toggle:hover { background-color: #1d4ed8; }
-        .btn-action-delete {
-            background-color: #fee2e2; color: #dc2626; border: none;
-            padding: 5px 10px; border-radius: 4px; cursor: pointer;
-            font-size: 11px; font-weight: 600; text-decoration: none; display: inline-block; margin-left: 5px;
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
         }
-        .btn-action-delete:hover { background-color: #dc2626; color: white; }
+        .navbar .logo { font-size: 1.4rem; font-weight: 700; color: #0f172a; text-decoration: none; font-family: Georgia, serif; }
+        .navbar .nav-menu { display: flex; gap: 1.5rem; list-style: none; margin: 0; padding: 0; }
+        .navbar .nav-item { text-decoration: none; color: #475569; font-weight: 600; font-size: 0.9rem; }
+        .navbar .nav-item:hover { color: #2563eb; }
+        
+        .report-container { padding: 2rem; max-width: 1200px; margin: 0 auto; }
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; margin: 1.5rem 0; }
+        .stat-card { background: white; padding: 1.5rem; border-radius: 12px; border: 1px solid #e2e8f0; border-top: 4px solid #2563eb; }
+        .stat-card h3 { margin: 0 0 0.5rem 0; font-size: 0.85rem; color: #64748b; text-transform: uppercase; }
+        .stat-card p { margin: 0; font-size: 1.8rem; font-weight: 700; }
+        
+        table { width: 100%; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden; border: 1px solid #e2e8f0; }
+        th { background: #f8fafc; padding: 1rem; text-align: left; font-size: 0.8rem; color: #64748b; text-transform: uppercase; border-bottom: 2px solid #e2e8f0; }
+        td { padding: 1rem; border-bottom: 1px solid #e2e8f0; font-size: 0.9rem; }
+        
+        .status { display: inline-block; padding: 0.25rem 0.65rem; border-radius: 20px; font-size: 0.8rem; font-weight: 600; }
+        .status.pending { background: #fef9c3; color: #713f12; }
+        .status.progress { background: #dbeafe; color: #1e40af; }
+        .status.resolved { background: #dcfce7; color: #14532d; }
+        
+        .priority-high { color: #dc2626; font-weight: 600; }
+        .priority-medium { color: #d97706; font-weight: 600; }
+        .priority-low { color: #16a34a; font-weight: 600; }
+        
+        .btn-status-toggle { background: #2563eb; color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 11px; font-weight: 600; text-decoration: none; display: inline-block; }
+        .btn-action-delete { background: #fee2e2; color: #dc2626; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 11px; font-weight: 600; text-decoration: none; display: inline-block; margin-left: 5px; }
+        .btn-print { background: white; border: 1px solid #cbd5e1; padding: 6px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.85rem; }
     </style>
 </head>
 <body>
     
-<div class="report-container">
     <header class="navbar">
-        <div class="logo">Raia Hotel</div>
+        <a href="index.html" class="logo">Raia Hotel</a>
         <ul class="nav-menu">
-            <li><a href="index.jsp" class="nav-item">Home</a></li>
+            <li><a href="index.html" class="nav-item">Home</a></li>
             <li><a href="booking.jsp" class="nav-item">Bookings</a></li>
             <li><a href="ReportManagement.jsp" class="nav-item">Reports</a></li>
-            <li><a href="RoomReportManagement.jsp" class="nav-item" style="color: var(--accent-blue, #2563eb);">Room Status</a></li>
+            <li><a href="RoomReportManagement.jsp" class="nav-item" style="color: #2563eb;">Room Status</a></li>
             <li><a href="RoomManagement.jsp" class="nav-item">Room Management</a></li>
         </ul>
         <div style="display: flex; align-items: center; gap: 1rem; font-size: 0.9rem;">
-            <a href="login.jsp" class="btn-login" style="color: #ef4444; font-weight:600;">Logout</a>
+            <span>
+                <strong><%= currentUser.getName() %></strong>
+                <span style="color:#64748b; font-size:0.8rem;"> · <%= currentUser.getRole() %></span>
+            </span>
+            <a href="LogoutServlet" style="color: #ef4444; font-weight:600; text-decoration:none;">Logout</a>
         </div>
     </header>
 
-    <h1 style="margin-top: 20px;">Room Status Report</h1>
-    <div>
-        <span>Date: <strong><%= LocalDate.now().format(DateTimeFormatter.ofPattern("MMMM dd, yyyy")) %></strong></span>
-        <button class="btn-print" onclick="window.print()" style="margin-left: 15px;">Print Report</button>
-    </div>
-    <br>
+    <div class="report-container">
+        <h1>Room Status Report</h1>
+        <div style="margin-bottom: 15px;">
+            <span>Date: <strong><%= LocalDate.now().format(DateTimeFormatter.ofPattern("MMMM dd, yyyy")) %></strong></span>
+            <button class="btn-print" onclick="window.print()">Print Report</button>
+        </div>
 
-    <div class="stats-grid">
-        <div class="stat-card">
-            <h3>Total Rooms</h3>
-            <p><%= totalRooms %></p>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Total Rooms</h3>
+                <p><%= totalRooms %></p>
+            </div>
+            <div class="stat-card" style="border-top-color: #f59e0b;">
+                <h3>Occupied</h3>
+                <p style="color: #d97706;">32</p>
+            </div>
+            <div class="stat-card" style="border-top-color: #10b981;">
+                <h3>Available</h3>
+                <p style="color: #10b981;"><%= availableRooms %></p>
+            </div>
+            <div class="stat-card" style="border-top-color: #ef4444;">
+                <h3>Active Issues</h3>
+                <p style="color: #dc2626;"><%= reportedIssues %></p>
+            </div>
         </div>
-        <div class="stat-card">
-            <h3>Occupied</h3>
-            <p style="color: var(--occupied)">32</p>
-        </div>
-        <div class="stat-card">
-            <h3>Available</h3>
-            <p style="color: var(--available)"><%= availableRooms %></p>
-        </div>
-        <div class="stat-card">
-            <h3>Active Issues</h3>
-            <p style="color: #d97706;"><%= reportedIssues %></p>
-        </div>
-    </div>
 
-    <div class="table-wrapper">
         <table>
             <thead>
                 <tr>
@@ -174,7 +197,7 @@
 %>
                 <tr>
                     <td colspan="7" style="text-align:center; color:#64748b; padding:3rem 0;">
-                        No reports submitted yet. <a href="CreateReport.jsp" style="color:#2563eb;">Add a report</a>.
+                        No reports submitted yet.
                     </td>
                 </tr>
 <%
@@ -189,15 +212,15 @@
             else if ("Low".equals(report.getPriority())) priorityClass = "priority-low";
 %>
                 <tr>
-                    <td><code><%= report.getReportId() %></code></td>
+                    <td><code>#RPT-<%= report.getReportId() %></code></td>
                     <td><strong><%= report.getRoomNumber() %></strong></td>
                     <td><%= report.getCategory() %></td>
                     <td><span class="<%= priorityClass %>"><%= report.getPriority() %></span></td>
                     <td><%= report.getReportedDate() %></td>
                     <td><span class="status <%= statusClass %>"><%= report.getStatus() %></span></td>
                     <td>
-                        <a href="RoomReportManagement.jsp?action=updateStatus&id=..." ...>Tukar Status</a>
-<a href="RoomReportManagement.jsp?action=delete&id=..." ...>Padam</a>
+                        <a href="RoomReportManagement.jsp?action=updateStatus&id=<%= report.getReportId() %>&currentStatus=<%= report.getStatus() %>" class="btn-status-toggle">Tukar Status</a>
+                        <a href="RoomReportManagement.jsp?action=delete&id=<%= report.getReportId() %>" class="btn-action-delete" onclick="return confirm('Adakah anda pasti mahu memadam laporan ini?');">Padam</a>
                     </td>
                 </tr>
 <%
@@ -207,7 +230,6 @@
             </tbody>
         </table>
     </div>
-</div>
 
 </body>
 </html>

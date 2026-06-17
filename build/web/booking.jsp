@@ -144,6 +144,7 @@
 
     List<Booking> userBookings = bookingDao.getBookingsByUser(currentUser.getEmail());
 %>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>

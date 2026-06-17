@@ -8,10 +8,11 @@ public class Booking {
     private String    userEmail;
     private String    hotelName;
     private String    roomType;
+    private String    roomNo;     // Ditambah untuk menyokong penetapan bilik fizikal
     private LocalDate checkInDate;
     private LocalDate checkOutDate;
     private double    totalCost;
-    private String    mealPlan;   // "Room Only" or "Bed & Breakfast"
+    private String    mealPlan;   
 
     public Booking() {}
 
@@ -26,19 +27,21 @@ public class Booking {
         this.checkOutDate = checkOutDate;
         this.totalCost    = totalCost;
         this.mealPlan     = "Room Only";
+        this.roomNo       = null;
     }
 
-    // ── Getters ──
+    // ── Getters & Setters ──
     public String    getBookingId()    { return bookingId; }
     public String    getUserEmail()    { return userEmail; }
     public String    getHotelName()    { return hotelName; }
     public String    getRoomType()     { return roomType; }
+    public String    getRoomNo()       { return roomNo; }
+    public void      setRoomNo(String roomNo) { this.roomNo = roomNo; }
     public LocalDate getCheckInDate()  { return checkInDate; }
     public LocalDate getCheckOutDate() { return checkOutDate; }
     public double    getTotalCost()    { return totalCost; }
     public String    getMealPlan()     { return mealPlan; }
 
-    // ── Setters ──
     public void setBookingId(String bookingId)       { this.bookingId    = bookingId; }
     public void setUserEmail(String userEmail)       { this.userEmail    = userEmail; }
     public void setHotelName(String hotelName)       { this.hotelName    = hotelName; }

@@ -9,16 +9,16 @@
 <%@page import="java.time.LocalDate"%>
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 
-<%
+<%  
+    // Session guard: Make sure user is logged in
     User currentUser = (User) session.getAttribute("currentUser");
     if (currentUser == null) {
         response.sendRedirect("login.jsp");
         return;
     }
-    if (!"Admin".equals(currentUser.getRole()) && !"Staff".equals(currentUser.getRole())) {
-        response.sendRedirect("booking.jsp");
-        return;
-    }
+    
+    boolean isAdminOrStaff = "Admin".equals(currentUser.getRole()) || "Staff".equals(currentUser.getRole());
+
 
     com.lab.dao.RoomReportDAO reportDao = new com.lab.dao.RoomReportDAO();
     String action = request.getParameter("action");
@@ -62,22 +62,36 @@
         }
     }
 
+    // 2. KIRA JUMLAH KAD STATISTIK SECARA LIVE DARI DATABASE
     int totalRooms = 0;
+    int outOfOrder = 0;
     int availableRooms = 0;
     int reportedIssues = 0;
     
     try (Connection connStat = DBConnection.getConnection()) {
+        // A. Total Rooms (Semua bilik yang didaftarkan oleh Admin)
         try (PreparedStatement ps = connStat.prepareStatement("SELECT COUNT(*) FROM rooms"); ResultSet rs = ps.executeQuery()) {
             if (rs.next()) totalRooms = rs.getInt(1);
         }
-        try (PreparedStatement ps = connStat.prepareStatement("SELECT COUNT(*) FROM rooms WHERE status = 'Available'"); ResultSet rs = ps.executeQuery()) {
-            if (rs.next()) availableRooms = rs.getInt(1);
+        
+        // B. Occupied Rooms (Mengira bilik unik yang sedang aktif diduduki hari ini)
+        try (PreparedStatement ps = connStat.prepareStatement("SELECT COUNT(*) FROM room_reports WHERE status IN ( 'In Progress')"); ResultSet rs = ps.executeQuery()) {
+            if (rs.next()) outOfOrder = rs.getInt(1);
         }
+        
+        // C. Available Rooms (Baki bilik fizikal bersih yang tidak mempunyai booking hari ini)
+        // Rumus alternatif live: Total Rooms - Occupied Rooms
+        availableRooms = totalRooms - outOfOrder;
+        if (availableRooms < 0) {
+            availableRooms = 0; // Mengelakkan nilai negatif di UI
+        } // Mengelakkan nilai negatif jika berlaku ralat data
+
+        // D. Active Issues (Laporan kerosakan)
         try (PreparedStatement ps = connStat.prepareStatement("SELECT COUNT(*) FROM room_reports WHERE status IN ('Pending', 'In Progress')"); ResultSet rs = ps.executeQuery()) {
             if (rs.next()) reportedIssues = rs.getInt(1);
         }
     } catch (Exception ignored) {}
-
+    
     List<RoomReport> reports = reportDao.getAllReports();
 %>
 <!DOCTYPE html>
@@ -135,14 +149,23 @@
 </head>
 <body>
     
+    
+
+             <%
+    User loggedUser = (User) session.getAttribute("currentUser");
+
+    if (loggedUser != null && "Admin".equals(loggedUser.getRole())) { 
+%>
     <header class="navbar">
-        <a href="index.html" class="logo">Raia Hotel</a>
+        
+        <div class="logo">Raia Hotel <span style="color:#0288d1;">(Admin)</span></div>
         <ul class="nav-menu">
-            <li><a href="index.html" class="nav-item">Home</a></li>
+            
             <li><a href="booking.jsp" class="nav-item">Bookings</a></li>
             <li><a href="ReportManagement.jsp" class="nav-item">Reports</a></li>
             <li><a href="RoomReportManagement.jsp" class="nav-item" style="color: #2563eb;">Room Status</a></li>
             <li><a href="RoomManagement.jsp" class="nav-item">Room Management</a></li>
+       
         </ul>
         <div style="display: flex; align-items: center; gap: 1rem; font-size: 0.9rem;">
             <span>
@@ -152,7 +175,28 @@
             <a href="LogoutServlet" style="color: #ef4444; font-weight:600; text-decoration:none;">Logout</a>
         </div>
     </header>
-
+<% 
+    } else { 
+%>
+    <header class="navbar" style="background-color: #ffffff;">
+        <div class="logo">Raia Hotel</div>
+        <ul class="nav-menu">
+            <li><a href="index.html" class="nav-item">Home</a></li>
+      <li><a href="booking.jsp"      class="nav-item" >My Bookings</a></li>
+      <li><a href="CreateReport.jsp" class="nav-item" style="color: #2563eb;">Report Issue</a></li>
+    </ul>
+        <div class="nav-right">
+            <% if(loggedUser != null) { %>
+                Hi, <strong><%= loggedUser.getName() %></strong> | <a href="LogoutServlet" class="logout-link">Logout</a>
+            <% } else { %>
+                <a href="login.jsp" class="nav-item">Login</a>
+            <% } %>
+        </div>
+    </header>
+<% 
+    } 
+%>
+            
     <div class="report-container">
         <h1>Room Status Report</h1>
         <div style="margin-bottom: 15px;">
@@ -161,23 +205,20 @@
         </div>
 
         <div class="stats-grid">
-            <div class="stat-card">
-                <h3>Total Rooms</h3>
-                <p><%= totalRooms %></p>
-            </div>
-            <div class="stat-card" style="border-top-color: #f59e0b;">
-                <h3>Occupied</h3>
-                <p style="color: #d97706;">32</p>
-            </div>
-            <div class="stat-card" style="border-top-color: #10b981;">
-                <h3>Available</h3>
-                <p style="color: #10b981;"><%= availableRooms %></p>
-            </div>
-            <div class="stat-card" style="border-top-color: #ef4444;">
-                <h3>Active Issues</h3>
-                <p style="color: #dc2626;"><%= reportedIssues %></p>
-            </div>
+        <div class="stat-card">
+            <h3>Total Rooms</h3>
+            <p><%= totalRooms %></p>
         </div>
+        
+        <div class="stat-card">
+            <h3>Available</h3>
+            <p style="color: var(--available)"><%= availableRooms %></p>
+        </div>
+        <div class="stat-card">
+            <h3>Active Issues</h3>
+            <p style="color: #d97706;"><%= reportedIssues %></p>
+        </div>
+    </div>
 
         <table>
             <thead>
@@ -188,7 +229,7 @@
                     <th>Priority</th>
                     <th>Date</th>
                     <th>Status</th>
-                    <th>Actions</th>
+                    
                 </tr>
             </thead>
             <tbody>
@@ -218,10 +259,7 @@
                     <td><span class="<%= priorityClass %>"><%= report.getPriority() %></span></td>
                     <td><%= report.getReportedDate() %></td>
                     <td><span class="status <%= statusClass %>"><%= report.getStatus() %></span></td>
-                    <td>
-                        <a href="RoomReportManagement.jsp?action=updateStatus&id=<%= report.getReportId() %>&currentStatus=<%= report.getStatus() %>" class="btn-status-toggle">Tukar Status</a>
-                        <a href="RoomReportManagement.jsp?action=delete&id=<%= report.getReportId() %>" class="btn-action-delete" onclick="return confirm('Adakah anda pasti mahu memadam laporan ini?');">Padam</a>
-                    </td>
+                    
                 </tr>
 <%
         }

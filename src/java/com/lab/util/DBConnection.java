@@ -10,7 +10,7 @@ public class DBConnection {
     // CONFIGURE THESE TO MATCH YOUR MYSQL SETUP
     // ---------------------------------------------------------------
     private static final String HOST     = "localhost";
-    private static final String PORT     = "3306";   // Change to 3306 if needed
+    private static final String PORT     = "3307";   // Change to 3306 if needed
     private static final String DATABASE = "hotelmanagementsystem";
     private static final String USER     = "root";
     private static final String PASSWORD = "";        // Add your MySQL password here if set

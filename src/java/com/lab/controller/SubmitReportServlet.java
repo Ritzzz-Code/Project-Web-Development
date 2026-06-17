@@ -23,7 +23,7 @@ public class SubmitReportServlet extends HttpServlet {
             throws ServletException, IOException {
 
         String roomNumber = request.getParameter("roomNumber");
-        String category = request.getParameter("issueCategory");
+        String category = request.getParameter("category");
         String priority = request.getParameter("priority");
         String description = request.getParameter("description");
 

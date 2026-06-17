@@ -94,15 +94,18 @@
         try (PreparedStatement ps = connStat.prepareStatement("SELECT COUNT(*) FROM rooms"); ResultSet rs = ps.executeQuery()) {
             if (rs.next()) totalRooms = rs.getInt(1);
         }
-        try (PreparedStatement ps = connStat.prepareStatement("SELECT COUNT(*) FROM rooms WHERE status = 'Available'"); ResultSet rs = ps.executeQuery()) {
-            if (rs.next()) availableRooms = rs.getInt(1);
-        }
         try (PreparedStatement ps = connStat.prepareStatement("SELECT COUNT(*) FROM room_reports WHERE status IN ('Pending', 'In Progress')"); ResultSet rs = ps.executeQuery()) {
             if (rs.next()) reportedIssues = rs.getInt(1);
         }
-        try (PreparedStatement ps = connStat.prepareStatement("SELECT COUNT(*) FROM rooms WHERE status = 'Out of Order'"); ResultSet rs = ps.executeQuery()) {
+        try (PreparedStatement ps = connStat.prepareStatement("SELECT COUNT(*) FROM room_reports WHERE status IN ( 'In Progress')"); ResultSet rs = ps.executeQuery()) {
             if (rs.next()) outOfOrder = rs.getInt(1);
         }
+        
+        availableRooms = totalRooms - outOfOrder;
+        if (availableRooms < 0) {
+            availableRooms = 0; // Mengelakkan nilai negatif di UI
+        }
+        
     } catch (Exception ignored) {}
 
     // 3. FETCH REFRESHED DATA FOR THE MANAGEMENT TABLE
@@ -151,12 +154,15 @@
 <body>
 
     <header class="navbar">
-        <a href="index.html" class="logo">Raia Hotel</a>
+        
+        <div class="logo">Raia Hotel <span style="color:#0288d1;">(Admin)</span></div>
         <ul class="nav-menu">
+            
+            <li><a href="booking.jsp" class="nav-item">Bookings</a></li>
             <li><a href="ReportManagement.jsp" class="nav-item" style="color: #2563eb;">Reports</a></li>
-            <li><a href="RoomReportManagement.jsp" class="nav-item">Room Status</a></li>
+            <li><a href="RoomReportManagement.jsp" class="nav-item" >Room Status</a></li>
             <li><a href="RoomManagement.jsp" class="nav-item">Room Management</a></li>
-        </ul>
+       </ul>
         <div style="display: flex; align-items: center; gap: 1rem; font-size: 0.9rem;">
             <span>
                 <strong><%= currentUser.getName() %></strong>

@@ -28,15 +28,16 @@ public class RoomReportDAO {
     }
 
     // 2. AMBIL SEMUA REKOD ADUAN DARI DATABASE (Sudah ada sebelum ini)
-    public List<RoomReport> getAllReports() {
+   public List<RoomReport> getAllReports() {
         List<RoomReport> list = new ArrayList<>();
         String query = "SELECT * FROM room_reports ORDER BY reportedDate DESC";
+      
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(query);
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 RoomReport r = new RoomReport(
-                    rs.getString("roomNumber"),
+                  rs.getString("roomNumber"),
                     rs.getString("category"),
                     rs.getString("priority"),
                     rs.getString("description")
@@ -46,14 +47,15 @@ public class RoomReportDAO {
                 if (rs.getTimestamp("reportedDate") != null) {
                     r.setReportedDate(new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm").format(rs.getTimestamp("reportedDate")));
                 }
-                list.add(r);
+               list.add(r);
             }
         } catch (Exception e) {
             e.printStackTrace();
         }
         return list;
-    }
-
+       
+    
+   }
     // ─── TAMBAH DUA FUNGSI BARU DI BAWAH INI ───
 
     // 3. KEMASKINI STATUS ADUAN DALAM DATABASE

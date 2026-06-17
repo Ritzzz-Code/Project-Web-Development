@@ -102,10 +102,13 @@
 <body>
 
     <header class="navbar">
-        <a href="index.html" class="logo">Raia Hotel</a>
+        
+        <div class="logo">Raia Hotel <span style="color:#0288d1;">(Admin)</span></div>
         <ul class="nav-menu">
+       
+            <li><a href="booking.jsp" class="nav-item">Bookings</a></li>
             <li><a href="ReportManagement.jsp" class="nav-item">Reports</a></li>
-            <li><a href="RoomReportManagement.jsp" class="nav-item">Room Status</a></li>
+            <li><a href="RoomReportManagement.jsp" class="nav-item" >Room Status</a></li>
             <li><a href="RoomManagement.jsp" class="nav-item" style="color: #2563eb;">Room Management</a></li>
         </ul>
         <div style="display: flex; align-items: center; gap: 1rem; font-size: 0.9rem;">
@@ -123,20 +126,20 @@
             <input type="hidden" name="roomType" id="selected-room-type" value="Deluxe Room">
 
             <span class="admin-badge">Admin Panel</span>
-            <h2 style="margin: 0 0 1.5rem 0;">Tambah Bilik Baru</h2>
+            <h2 style="margin: 0 0 1.5rem 0;">ADD NEW ROOM</h2>
             
             <div class="section-row">
                 <div class="input-group">
-                    <label>Nombor Bilik</label>
-                    <input type="text" name="roomNumber" id="room-number" placeholder="Contoh: 101, 204" required>
+                    <label>Room Number</label>
+                    <input type="text" name="roomNumber" id="room-number" placeholder="Example: 101, 204" required>
                 </div>
                 <div class="input-group">
-                    <label>Harga Per Malam (RM)</label>
-                    <input type="number" step="0.01" name="roomPrice" id="room-price" placeholder="Contoh: 299" required>
+                    <label>Price By Night (RM)</label>
+                    <input type="number" step="0.01" name="roomPrice" id="room-price" placeholder="Example: 299" required>
                 </div>
             </div>
 
-            <label style="display:block; margin: 1rem 0 0.5rem 0; font-size: 0.85rem; font-weight: 600; color: #475569;">Jenis Bilik</label>
+            <label style="display:block; margin: 1rem 0 0.5rem 0; font-size: 0.85rem; font-weight: 600; color: #475569;">Room Type</label>
             <div class="room-grid">
                 <div class="room-card selected" onclick="setRoomType(this, 'Deluxe Room')">
                     <h4>Deluxe Room</h4>
@@ -151,32 +154,32 @@
 
             <div style="display:flex; align-items:center; gap:0.5rem; margin-top:1rem;">
                 <input type="checkbox" name="housekeeping" id="housekeeping" checked value="Clean">
-                <label for="housekeeping" style="font-size:0.9rem; margin:0; cursor:pointer;">Bilik sedia bersih (Clean)</label>
+                <label for="housekeeping" style="font-size:0.9rem; margin:0; cursor:pointer;">Room Ready (Clean)</label>
             </div>
             
             <button type="submit" style="background-color: #0288d1; border: none; color: white; width: 100%; padding: 12px; border-radius: 6px; font-weight: bold; margin-top: 1.5rem; cursor: pointer; font-size:1rem;">
-                Simpan Bilik Baru
+                Create New Room
             </button>
         </form>
 
         <div class="summary-panel">
-            <h3 style="margin-top: 0; margin-bottom:1.5rem;">Senarai Bilik Sedia Ada (Database)</h3>
+            <h3 style="margin-top: 0; margin-bottom:1.5rem;">Room List</h3>
             <div id="room-list-container">
                 <%
                     if (allRooms == null || allRooms.isEmpty()) {
                 %>
-                    <div class="empty-message">Tiada bilik dalam sistem. Sila tambah bilik baru.</div>
+                    <div class="empty-message">No Room, Please Insert New Room.</div>
                 <%
                     } else {
                         for (Room r : allRooms) {
                 %>
                     <div class="room-item-row">
                         <div class="room-info">
-                            <h5>Bilik <%= r.getRoomNo() %> - <%= r.getRoomType() %></h5>
-                            <span>RM <%= String.format("%.2f", r.getPricePerNight()) %>/malam | Status: <%= r.getStatus() %> | <%= r.getHousekeeping() %></span>
+                            <h5>Room <%= r.getRoomNo() %> - <%= r.getRoomType() %></h5>
+                            <span>RM <%= String.format("%.2f", r.getPricePerNight()) %>/night | Status: <%= r.getStatus() %> | <%= r.getHousekeeping() %></span>
                         </div>
-                        <a href="RoomManagement.jsp?action=delete&roomNo=<%= r.getRoomNo() %>" class="btn-delete" onclick="return confirm('Adakah anda pasti mahu membuang bilik <%= r.getRoomNo() %>?')">
-                            Buang
+                        <a href="RoomManagement.jsp?action=delete&roomNo=<%= r.getRoomNo() %>" class="btn-delete" onclick="return confirm('Confirm To Delete This Room? <%= r.getRoomNo() %>?')">
+                            Delete
                         </a>
                     </div>
                 <%
@@ -198,7 +201,7 @@
             const roomNo = document.getElementById('room-number').value.trim();
             const price = document.getElementById('room-price').value.trim();
             if(roomNo === "" || price === "") {
-                alert("Sila penuhkan semua ruangan borang!");
+                alert("Please Insert All Detail!!!");
                 return false;
             }
             return true;

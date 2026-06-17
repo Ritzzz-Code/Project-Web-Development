@@ -662,21 +662,62 @@ textarea.input-ctrl{resize:vertical;min-height:70px;}
 </div>
 
 <!-- ═══════ PAGE ═══════ -->
+<!--
 <header style="border-bottom:1px solid var(--border);background:white;">
   <nav class="navbar">
     <a href="index.html" class="logo">Raia Hotel</a>
     <ul class="nav-menu">
-        <li><a href="index.html" class="nav-item">Home</a></li>
-      <li><a href="booking.jsp"      class="nav-item">My Bookings</a></li>
-      <li><a href="CreateReport.jsp" class="nav-item">Report Issue</a></li>
-    </ul>
+        </ul>
     <div class="nav-right">
       Welcome, <strong><%= currentUser.getName() %></strong>
       <a href="LogoutServlet" class="logout-link">Logout</a>
     </div>
   </nav>
-</header>
+</header> 
+-->
 
+      <%
+    User loggedUser = (User) session.getAttribute("currentUser");
+
+    if (loggedUser != null && "Admin".equals(loggedUser.getRole())) { 
+%>
+    <header class="navbar" style="background-color: #f8fafc; border-bottom: 2px solid #0288d1;">
+        <div class="logo">Raia Hotel <span style="color:#0288d1;">(Admin)</span></div>
+        <ul class="nav-menu">
+             
+            <li><a href="booking.jsp" class="nav-item" style="color: #2563eb;">Bookings</a></li>
+            <li><a href="ReportManagement.jsp" class="nav-item" >Reports</a></li>
+            <li><a href="RoomReportManagement.jsp" class="nav-item" >Room Status</a></li>
+            <li><a href="RoomManagement.jsp" class="nav-item">Room Management</a></li>
+       </ul>
+        <div class="nav-right">
+            Welcome, <strong><%= loggedUser.getName() %></strong>
+            <a href="LogoutServlet" class="logout-link">Logout</a>
+        </div>
+    </header>
+<% 
+    } else { 
+%>
+    <header class="navbar" style="background-color: #ffffff;">
+        <div class="logo">Raia Hotel</div>
+        <ul class="nav-menu">
+            <li><a href="index.html" class="nav-item">Home</a></li>
+      <li><a href="booking.jsp"      class="nav-item" style="color: #2563eb;">My Bookings</a></li>
+      <li><a href="CreateReport.jsp" class="nav-item">Report Issue</a></li>
+    </ul>
+        <div class="nav-right">
+            <% if(loggedUser != null) { %>
+                Hi, <strong><%= loggedUser.getName() %></strong> | <a href="LogoutServlet" class="logout-link">Logout</a>
+            <% } else { %>
+                <a href="login.jsp" class="nav-item">Login</a>
+            <% } %>
+        </div>
+    </header>
+<% 
+    } 
+%>
+      
+      
 <div class="page">
   <h1 class="page-title">My Bookings</h1>
   <p class="page-sub">Reserve your stay or view past reservations</p>
